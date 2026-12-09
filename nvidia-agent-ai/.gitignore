@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+.venv/
+env/
+.env
+*.db
+*.sqlite
+*.sqlite3
+uploads/
+
+# Node / Expo / React Native
+node_modules/
+.expo/
+dist/
+web-build/
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.orig.*
+android/
+ios/
+*.apk
+*.aab
+
+# IDE & OS
+.DS_Store
+.vscode/
+.idea/
+*.log

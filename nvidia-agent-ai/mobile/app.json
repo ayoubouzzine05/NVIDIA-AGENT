@@ -1,0 +1,39 @@
+{
+  "expo": {
+    "name": "NVIDIA Agent AI",
+    "slug": "nvidia-agent-ai",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0A0A0C",
+    "android": {
+      "package": "com.agentai.nvidiaassistant",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "backgroundColor": "#0A0A0C"
+      },
+      "permissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.INTERNET",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.READ_CALENDAR",
+        "android.permission.WRITE_CALENDAR"
+      ]
+    },
+    "plugins": [
+      [
+        "expo-av",
+        {
+          "microphonePermission": "Allow NVIDIA Agent AI to access your microphone for voice conversations."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow NVIDIA Agent AI to access selected images for vision analysis."
+        }
+      ]
+    ]
+  }
+}

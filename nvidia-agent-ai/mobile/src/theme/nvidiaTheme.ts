@@ -1,0 +1,32 @@
+export const nvidiaTheme = {
+  colors: {
+    bgPrimary: '#0A0A0C',
+    bgSecondary: '#121417',
+    bgCard: '#181B20',
+    bgElevated: '#20242B',
+    border: '#2A2F38',
+    nvidiaGreen: '#76B900',
+    nvidiaGreenSoft: 'rgba(118, 185, 0, 0.16)',
+    nvidiaGreenBorder: 'rgba(118, 185, 0, 0.45)',
+    textPrimary: '#F3F4F6',
+    textSecondary: '#9CA3AF',
+    textMuted: '#6B7280',
+    danger: '#EF4444',
+    warning: '#F59E0B',
+    info: '#38BDF8',
+    success: '#22C55E',
+  },
+  spacing: {
+    xs: 4,
+    sm: 8,
+    md: 12,
+    lg: 16,
+    xl: 24,
+  },
+  radius: {
+    sm: 8,
+    md: 12,
+    lg: 16,
+    full: 999,
+  },
+} as const;
