@@ -5,7 +5,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'mobile/**'
+      - 'nvidia-agent-ai/mobile/**'
       - '.github/workflows/android-build.yml'
 
 jobs:
@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: mobile
+        working-directory: nvidia-agent-ai/mobile
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -23,7 +23,7 @@ jobs:
         with:
           node-version: "20"
           cache: "npm"
-          cache-dependency-path: mobile/package-lock.json
+          cache-dependency-path: nvidia-agent-ai/mobile/package-lock.json
 
       - name: Setup Java JDK 17
         uses: actions/setup-java@v4
@@ -57,7 +57,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: nvidia-agent-ai-release-apk
-          path: mobile/android/app/build/outputs/apk/release/*.apk
+          path: nvidia-agent-ai/mobile/android/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
 
       - name: Create GitHub Release
@@ -70,7 +70,7 @@ jobs:
             Automatic APK build from commit ${{ github.sha }}
             - Package: com.agentai.nvidiaassistant
             - Install: download the `.apk` below and open it on your Android device.
-          files: mobile/android/app/build/outputs/apk/release/*.apk
+          files: nvidia-agent-ai/mobile/android/app/build/outputs/apk/release/*.apk
           make_latest: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
