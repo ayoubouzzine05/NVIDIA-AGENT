@@ -22,9 +22,15 @@ class Database:
     def __init__(self, db_path: Optional[str] = None) -> None:
         self.db_path = db_path or settings.database_path
         self._lock = threading.RLock()
-        if self.db_path != ":memory:":
-            Path(self.db_path).parent.mkdir(parents=True, exist_ok=True)
-        self._conn = sqlite3.connect(self.db_path, check_same_thread=False)
+        try:
+            if self.db_path != ":memory:":
+                Path(self.db_path).parent.mkdir(parents=True, exist_ok=True)
+            self._conn = sqlite3.connect(self.db_path, check_same_thread=False)
+        except (sqlite3.OperationalError, OSError):
+            # Read-only or unwritable filesystem (e.g. Vercel serverless):
+            # fall back to an in-memory database so the app still boots.
+            self.db_path = ":memory:"
+            self._conn = sqlite3.connect(":memory:", check_same_thread=False)
         self._conn.row_factory = sqlite3.Row
         self._init_schema()
 

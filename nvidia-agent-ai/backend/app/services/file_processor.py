@@ -40,7 +40,12 @@ class FileProcessor:
 
     def __init__(self, upload_dir: str | None = None) -> None:
         self.upload_dir = Path(upload_dir or settings.upload_dir)
-        self.upload_dir.mkdir(parents=True, exist_ok=True)
+        try:
+            self.upload_dir.mkdir(parents=True, exist_ok=True)
+        except OSError:
+            # Read-only filesystem (e.g. Vercel serverless): fall back to /tmp.
+            self.upload_dir = Path("/tmp/data/uploads")
+            self.upload_dir.mkdir(parents=True, exist_ok=True)
 
     def process_upload(self, filename: str, content_bytes: bytes, content_type: str | None = None) -> dict[str, Any]:
         clean_name = sanitize_filename(filename)
