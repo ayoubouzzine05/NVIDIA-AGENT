@@ -34,5 +34,31 @@ Path("/tmp/data").mkdir(parents=True, exist_ok=True)
 
 from app.main import app  # noqa: E402  (import after env is configured)
 
-# Vercel's Python runtime detects `app` (ASGI) automatically.
+
+class _StripFunctionPrefix:
+    """Remove the `/api/index` prefix Vercel adds when invoking the function.
+
+    Vercel routes every request to this function, and the ASGI scope carries
+    the full path (e.g. `/api/index/health`). FastAPI's routes are declared at
+    the root (`/health`), so the prefix is stripped before dispatch.
+    """
+
+    PREFIX = "/api/index"
+
+    def __init__(self, asgi_app):
+        self.asgi_app = asgi_app
+
+    async def __call__(self, scope, receive, send):
+        if scope.get("type") == "http":
+            path = scope.get("path") or "/"
+            if path == self.PREFIX or path.startswith(self.PREFIX + "/"):
+                scope = dict(scope)
+                stripped = path[len(self.PREFIX):]
+                scope["path"] = stripped or "/"
+                # Keep the router happy when a root_path was set upstream.
+                scope["root_path"] = ""
+        await self.asgi_app(scope, receive, send)
+
+
+app = _StripFunctionPrefix(app)  # noqa: F811  (ASGI wrapper for Vercel)
 __all__ = ["app"]
