@@ -67,5 +67,22 @@ class _StripFunctionPrefix:
         await self.asgi_app(scope, receive, send)
 
 
+# Debug route: proves which code version is deployed and what path arrived.
+from fastapi import Request  # noqa: E402
+from fastapi.responses import JSONResponse  # noqa: E402
+
+
+@app.get("/__version")
+async def _version(request: Request):
+    return JSONResponse(
+        {
+            "deployed": "vercel-entry-v3",
+            "path": request.scope.get("path"),
+            "original": request.scope.get("vercel_original_path"),
+            "root_path": request.scope.get("root_path"),
+        }
+    )
+
+
 app = _StripFunctionPrefix(app)  # noqa: F811  (ASGI wrapper for Vercel)
 __all__ = ["app"]
