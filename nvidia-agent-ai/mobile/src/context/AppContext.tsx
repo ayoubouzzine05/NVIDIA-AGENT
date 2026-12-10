@@ -43,7 +43,7 @@ const AppContext = createContext<AppContextValue | undefined>(undefined);
 const STORAGE_KEY = '@nvidia_agent_ai_prefs_v1';
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [backendUrl, setBackendUrl] = useState('http://10.0.2.2:8000');
+  const [backendUrl, setBackendUrl] = useState('https://backend-sahbi1.vercel.app');
   const [appToken, setAppToken] = useState('change-me-local-dev-token');
   const [language, setLanguage] = useState<LanguageCode>('darija');
   const [autoModelSelection, setAutoModelSelection] = useState(true);

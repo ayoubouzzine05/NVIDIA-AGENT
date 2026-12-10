@@ -14,7 +14,7 @@ export class ApiClient {
   private baseUrl: string;
   private token: string;
 
-  constructor(baseUrl = 'http://10.0.2.2:8000', token = 'change-me-local-dev-token') {
+  constructor(baseUrl = 'https://backend-sahbi1.vercel.app', token = 'change-me-local-dev-token') {
     this.baseUrl = baseUrl.replace(/\/+$/, '');
     this.token = token;
   }

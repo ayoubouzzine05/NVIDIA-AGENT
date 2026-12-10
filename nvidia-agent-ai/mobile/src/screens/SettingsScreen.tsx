@@ -66,7 +66,7 @@ export const SettingsScreen: React.FC = () => {
           <AppIcon name="server-outline" size={18} color={nvidiaTheme.colors.nvidiaGreen} />
           <Text style={styles.cardTitle}>Backend & Security</Text>
         </View>
-        <Text style={styles.label}>Backend URL (Android Emulator: http://10.0.2.2:8000)</Text>
+        <Text style={styles.label}>Backend URL (cloud: https://backend-sahbi1.vercel.app)</Text>
         <TextInput
           style={styles.input}
           value={urlInput}
