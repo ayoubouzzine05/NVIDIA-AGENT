@@ -51,12 +51,19 @@ class _StripFunctionPrefix:
     async def __call__(self, scope, receive, send):
         if scope.get("type") == "http":
             path = scope.get("path") or "/"
+            original = path
             if path == self.PREFIX or path.startswith(self.PREFIX + "/"):
                 scope = dict(scope)
                 stripped = path[len(self.PREFIX):]
                 scope["path"] = stripped or "/"
-                # Keep the router happy when a root_path was set upstream.
                 scope["root_path"] = ""
+            elif path == "/":
+                # Vercel may invoke the function directly at "/" for rewrites;
+                # keep it as-is so FastAPI's root route (if any) still works.
+
+                scope = dict(scope)
+            # Expose the original path for debugging in responses.
+            scope["vercel_original_path"] = original
         await self.asgi_app(scope, receive, send)
 
 
