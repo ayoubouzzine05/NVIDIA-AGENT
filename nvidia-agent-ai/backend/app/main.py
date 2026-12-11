@@ -195,3 +195,35 @@ async def update_settings(payload: SettingsUpdate) -> SettingsResponse:
     if payload.web_search_enabled is not None:
         db.set_setting("web_search_enabled", "true" if payload.web_search_enabled else "false")
     return await get_settings()
+
+# --- Vercel serverless routing shim -----------------------------------------
+# Vercel's Python runtime may invoke this app at /api/index/<path> depending on
+# how the project was built (framework detection vs. api/ function). Strip the
+# prefix so the FastAPI routes (/health, /api/chat, ...) always resolve, and
+# keep the original path available for debugging.
+class _StripVercelPrefix:
+    PREFIX = "/api/index"
+
+    def __init__(self, asgi_app):
+        self.asgi_app = asgi_app
+
+    async def __call__(self, scope, receive, send):
+        if scope.get("type") == "http":
+            path = scope.get("path") or "/"
+            original = path
+            if path == self.PREFIX or path.startswith(self.PREFIX + "/"):
+                scope = dict(scope)
+                scope["path"] = path[len(self.PREFIX):] or "/"
+                scope["root_path"] = ""
+            scope["vercel_original_path"] = original
+        await self.asgi_app(scope, receive, send)
+
+
+@app.get("/__version")
+async def _version_probe() -> dict[str, Any]:
+    from fastapi import Request as _Req  # local import to avoid cycles
+
+    return {"deployed": "main-wrapper-v5"}
+
+# Export the wrapped ASGI app for Vercel (and any ASGI server).
+app = _StripVercelPrefix(app)  # type: ignore[assignment]
