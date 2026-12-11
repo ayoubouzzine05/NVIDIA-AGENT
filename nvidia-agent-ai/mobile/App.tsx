@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { SafeAreaView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
+import { LinearGradient } from 'expo-linear-gradient';
 import { AppIcon } from './src/components/VectorIcons';
 import { AppProvider, useAppContext } from './src/context/AppContext';
 import { TRANSLATIONS } from './src/i18n/translations';
@@ -76,10 +77,31 @@ const MainShell: React.FC = () => {
   return (
     <SafeAreaView style={styles.safeArea}>
       <StatusBar style="light" backgroundColor={nvidiaTheme.colors.bgPrimary} />
-      <View style={styles.header}>
-        <AppIcon name="hardware-chip" size={20} color={nvidiaTheme.colors.nvidiaGreen} />
-        <Text style={styles.headerTitle}>NVIDIA AGENT AI</Text>
-      </View>
+      <LinearGradient
+        colors={nvidiaTheme.gradients.header as [string, string]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 0 }}
+        style={styles.header}
+      >
+        <View style={styles.headerLogo}>
+          <LinearGradient
+            colors={nvidiaTheme.gradients.green as [string, string]}
+            style={styles.headerLogoInner}
+          >
+            <AppIcon name="hardware-chip" size={16} color="#0A0C0F" />
+          </LinearGradient>
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text style={styles.headerTitle}>
+            NVIDIA <Text style={{ color: nvidiaTheme.colors.nvidiaGreen }}>AGENT AI</Text>
+          </Text>
+          <Text style={styles.headerSubtitle}>Multi-Agent • Darija • Voice</Text>
+        </View>
+        <View style={styles.statusPill}>
+          <View style={styles.statusDot} />
+          <Text style={styles.statusText}>LIVE</Text>
+        </View>
+      </LinearGradient>
 
       <View style={styles.body}>{renderContent()}</View>
 
@@ -87,13 +109,20 @@ const MainShell: React.FC = () => {
         {navItems.map((item) => {
           const active = tab === item.key;
           return (
-            <TouchableOpacity key={item.key} style={styles.tabItem} onPress={() => setTab(item.key)}>
-              <AppIcon
-                name={item.icon}
-                size={20}
-                color={active ? nvidiaTheme.colors.nvidiaGreen : nvidiaTheme.colors.textMuted}
-              />
-              <Text style={[styles.tabLabel, active && { color: nvidiaTheme.colors.nvidiaGreen }]}>
+            <TouchableOpacity
+              key={item.key}
+              style={styles.tabItem}
+              onPress={() => setTab(item.key)}
+              activeOpacity={0.75}
+            >
+              <View style={[styles.tabIconWrap, active && styles.tabIconWrapActive]}>
+                <AppIcon
+                  name={item.icon}
+                  size={19}
+                  color={active ? nvidiaTheme.colors.nvidiaGreen : nvidiaTheme.colors.textMuted}
+                />
+              </View>
+              <Text style={[styles.tabLabel, active && styles.tabLabelActive]} numberOfLines={1}>
                 {item.label}
               </Text>
             </TouchableOpacity>
@@ -117,18 +146,62 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 10,
     paddingHorizontal: 14,
-    paddingVertical: 10,
-    backgroundColor: nvidiaTheme.colors.bgSecondary,
+    paddingVertical: 11,
     borderBottomWidth: 1,
-    borderBottomColor: nvidiaTheme.colors.border,
+    borderBottomColor: nvidiaTheme.colors.borderSoft,
+  },
+  headerLogo: {
+    width: 34,
+    height: 34,
+    borderRadius: 10,
+    backgroundColor: nvidiaTheme.colors.nvidiaGreenSoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  headerLogoInner: {
+    width: 26,
+    height: 26,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   headerTitle: {
     color: nvidiaTheme.colors.textPrimary,
     fontSize: 15,
     fontWeight: '800',
-    letterSpacing: 0.8,
+    letterSpacing: 0.6,
+  },
+  headerSubtitle: {
+    color: nvidiaTheme.colors.textMuted,
+    fontSize: 10,
+    fontWeight: '600',
+    letterSpacing: 0.4,
+    marginTop: 1,
+  },
+  statusPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    borderRadius: 999,
+    backgroundColor: nvidiaTheme.colors.successSoft,
+    borderWidth: 1,
+    borderColor: 'rgba(52, 211, 153, 0.35)',
+  },
+  statusDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: nvidiaTheme.colors.success,
+  },
+  statusText: {
+    color: nvidiaTheme.colors.success,
+    fontSize: 9.5,
+    fontWeight: '800',
+    letterSpacing: 0.6,
   },
   body: { flex: 1 },
   subNav: {
@@ -157,9 +230,19 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     backgroundColor: nvidiaTheme.colors.bgSecondary,
     borderTopWidth: 1,
-    borderTopColor: nvidiaTheme.colors.border,
-    paddingVertical: 8,
+    borderTopColor: nvidiaTheme.colors.borderSoft,
+    paddingVertical: 7,
+    paddingHorizontal: 4,
   },
-  tabItem: { flex: 1, alignItems: 'center', gap: 3 },
-  tabLabel: { color: nvidiaTheme.colors.textMuted, fontSize: 11, fontWeight: '600' },
+  tabItem: { flex: 1, alignItems: 'center', gap: 2 },
+  tabIconWrap: {
+    paddingHorizontal: 14,
+    paddingVertical: 4,
+    borderRadius: 999,
+  },
+  tabIconWrapActive: {
+    backgroundColor: nvidiaTheme.colors.nvidiaGreenSoft,
+  },
+  tabLabel: { color: nvidiaTheme.colors.textMuted, fontSize: 10.5, fontWeight: '600' },
+  tabLabelActive: { color: nvidiaTheme.colors.nvidiaGreen, fontWeight: '700' },
 });

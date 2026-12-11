@@ -11,6 +11,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import * as DocumentPicker from 'expo-document-picker';
 import { ConfirmationModal } from '../components/ConfirmationModal';
 import { MessageBubble } from '../components/MessageBubble';
@@ -206,11 +207,43 @@ export const ChatScreen: React.FC = () => {
         )}
         ListEmptyComponent={
           <View style={styles.emptyBox}>
-            <AppIcon name="hardware-chip-outline" size={44} color={nvidiaTheme.colors.nvidiaGreen} />
+            <LinearGradient
+              colors={nvidiaTheme.gradients.greenSoft as [string, string]}
+              style={styles.heroGlow}
+            >
+              <LinearGradient
+                colors={nvidiaTheme.gradients.green as [string, string]}
+                style={styles.heroIcon}
+              >
+                <AppIcon name="hardware-chip" size={38} color="#0A0C0F" />
+              </LinearGradient>
+            </LinearGradient>
             <Text style={styles.emptyTitle}>NVIDIA Agent AI</Text>
             <Text style={styles.emptySub}>
               Planner • Research • Coding • Tools • Supervisor
             </Text>
+
+            <View style={styles.suggestionsWrap}>
+              <Text style={styles.suggestionsLabel}>جرّب واحد من هادو</Text>
+              {[
+                { icon: 'bulb-outline', text: '3tini 3 afkar 3la projet Android f 2026' },
+                { icon: 'code-slash-outline', text: 'Kteb lia fonction Python kat7seb l-fibonacci' },
+                { icon: 'globe-outline', text: 'Chno l-jdid f AI had l-jum3a?' },
+              ].map((sug) => (
+                <TouchableOpacity
+                  key={sug.text}
+                  style={styles.suggestionCard}
+                  onPress={() => setInput(sug.text)}
+                  activeOpacity={0.7}
+                >
+                  <View style={styles.suggestionIcon}>
+                    <AppIcon name={sug.icon as any} size={15} color={nvidiaTheme.colors.nvidiaGreen} />
+                  </View>
+                  <Text style={styles.suggestionText}>{sug.text}</Text>
+                  <AppIcon name="arrow-forward" size={13} color={nvidiaTheme.colors.textMuted} />
+                </TouchableOpacity>
+              ))}
+            </View>
           </View>
         }
       />
@@ -251,11 +284,24 @@ export const ChatScreen: React.FC = () => {
           multiline
         />
         <TouchableOpacity
-          style={[styles.sendBtn, (!input.trim() || sending) && { opacity: 0.45 }]}
           onPress={handleSend}
           disabled={!input.trim() || sending}
+          activeOpacity={0.8}
         >
-          <AppIcon name="send" size={18} color="#0A0A0C" />
+          <LinearGradient
+            colors={
+              input.trim() && !sending
+                ? (nvidiaTheme.gradients.green as [string, string])
+                : ['#2A2F38', '#22262D']
+            }
+            style={styles.sendBtn}
+          >
+            <AppIcon
+              name="send"
+              size={17}
+              color={input.trim() && !sending ? '#0A0C0F' : nvidiaTheme.colors.textMuted}
+            />
+          </LinearGradient>
         </TouchableOpacity>
       </View>
 
@@ -311,7 +357,68 @@ const styles = StyleSheet.create({
   stopVoiceText: { color: nvidiaTheme.colors.danger, fontSize: 11, fontWeight: '700' },
   newChatBtn: { padding: 4 },
   listContent: { padding: 12, flexGrow: 1 },
-  emptyBox: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingTop: 90, gap: 8 },
+  emptyBox: {
+    flex: 1,
+    alignItems: 'center',
+    paddingTop: 44,
+    paddingHorizontal: 20,
+    gap: 6,
+  },
+  heroGlow: {
+    width: 132,
+    height: 132,
+    borderRadius: 66,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 6,
+  },
+  heroIcon: {
+    width: 86,
+    height: 86,
+    borderRadius: 26,
+    alignItems: 'center',
+    justifyContent: 'center',
+    ...nvidiaTheme.shadow.green,
+  },
+  suggestionsWrap: {
+    marginTop: 26,
+    width: '100%',
+    gap: 9,
+  },
+  suggestionsLabel: {
+    color: nvidiaTheme.colors.textMuted,
+    fontSize: 11.5,
+    fontWeight: '700',
+    letterSpacing: 0.3,
+    marginBottom: 2,
+    textAlign: 'center',
+  },
+  suggestionCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    backgroundColor: nvidiaTheme.colors.bgCard,
+    borderWidth: 1,
+    borderColor: nvidiaTheme.colors.borderSoft,
+    borderRadius: nvidiaTheme.radius.md,
+    paddingHorizontal: 12,
+    paddingVertical: 12,
+  },
+  suggestionIcon: {
+    width: 28,
+    height: 28,
+    borderRadius: 9,
+    backgroundColor: nvidiaTheme.colors.nvidiaGreenSoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  suggestionText: {
+    flex: 1,
+    color: nvidiaTheme.colors.textSecondary,
+    fontSize: 12.5,
+    lineHeight: 17,
+    fontWeight: '500',
+  },
   emptyTitle: { color: nvidiaTheme.colors.textPrimary, fontSize: 20, fontWeight: '800' },
   emptySub: { color: nvidiaTheme.colors.textSecondary, fontSize: 12 },
   attachedRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingHorizontal: 12, paddingBottom: 6 },
@@ -353,10 +460,10 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   sendBtn: {
-    backgroundColor: nvidiaTheme.colors.nvidiaGreen,
-    borderRadius: 12,
-    padding: 11,
-    justifyContent: 'center',
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     alignItems: 'center',
+    justifyContent: 'center',
   },
 });

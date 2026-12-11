@@ -1,5 +1,6 @@
 import React from 'react';
 import { Linking, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { nvidiaTheme } from '../theme/nvidiaTheme';
 import { ChatMessage } from '../types';
 import { AppIcon } from './VectorIcons';
@@ -13,105 +14,163 @@ export const MessageBubble: React.FC<Props> = ({ message, onSpeak }) => {
   const isUser = message.role === 'user';
 
   return (
-    <View style={[styles.container, isUser ? styles.userContainer : styles.assistantContainer]}>
-      <View style={styles.headerRow}>
-        <View style={styles.badgeRow}>
-          <AppIcon
-            name={isUser ? 'person-circle-outline' : 'hardware-chip-outline'}
-            size={15}
-            color={isUser ? nvidiaTheme.colors.textSecondary : nvidiaTheme.colors.nvidiaGreen}
-          />
-          <Text style={[styles.roleLabel, !isUser && { color: nvidiaTheme.colors.nvidiaGreen }]}>
-            {isUser ? 'You' : message.model_used || 'NVIDIA Agent AI'}
-          </Text>
-        </View>
-        {!isUser && onSpeak && (
-          <TouchableOpacity onPress={() => onSpeak(message.content)} style={styles.speakBtn}>
-            <AppIcon name="volume-high-outline" size={16} color={nvidiaTheme.colors.nvidiaGreen} />
-          </TouchableOpacity>
+    <View style={[styles.row, isUser ? styles.rowUser : styles.rowAssistant]}>
+      {!isUser && (
+        <LinearGradient colors={nvidiaTheme.gradients.green as [string, string]} style={styles.avatar}>
+          <AppIcon name="hardware-chip" size={16} color="#0A0C0F" />
+        </LinearGradient>
+      )}
+
+      <View style={styles.bubbleWrap}>
+        {isUser ? (
+          <LinearGradient
+            colors={nvidiaTheme.gradients.userBubble as [string, string]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={[styles.bubble, styles.userBubble]}
+          >
+            <Text style={styles.userText} selectable>
+              {message.content}
+            </Text>
+          </LinearGradient>
+        ) : (
+          <View style={[styles.bubble, styles.assistantBubble]}>
+            <View style={styles.badgeRow}>
+              <View style={styles.dot} />
+              <Text style={styles.roleLabel} numberOfLines={1}>
+                {message.model_used || 'NVIDIA Agent AI'}
+              </Text>
+              {onSpeak && (
+                <TouchableOpacity
+                  onPress={() => onSpeak(message.content)}
+                  style={styles.speakBtn}
+                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                >
+                  <AppIcon name="volume-high-outline" size={15} color={nvidiaTheme.colors.nvidiaGreen} />
+                </TouchableOpacity>
+              )}
+            </View>
+
+            <Text style={styles.assistantText} selectable>
+              {message.content}
+            </Text>
+
+            {!!message.sources?.length && (
+              <View style={styles.sourcesBox}>
+                <View style={styles.sourcesHeader}>
+                  <AppIcon name="shield-checkmark-outline" size={12} color={nvidiaTheme.colors.success} />
+                  <Text style={styles.sourcesTitle}>Verified Sources</Text>
+                </View>
+                {message.sources.map((src, idx) => (
+                  <TouchableOpacity
+                    key={`${src.url}-${idx}`}
+                    onPress={() => Linking.openURL(src.url).catch(() => {})}
+                    style={styles.sourceLinkRow}
+                  >
+                    <AppIcon name="link-outline" size={12} color={nvidiaTheme.colors.info} />
+                    <Text style={styles.sourceText} numberOfLines={1}>
+                      {src.title || src.url}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            )}
+          </View>
         )}
       </View>
-
-      <Text style={styles.bodyText} selectable>
-        {message.content}
-      </Text>
-
-      {!!message.sources?.length && (
-        <View style={styles.sourcesBox}>
-          <Text style={styles.sourcesTitle}>Verified Sources</Text>
-          {message.sources.map((src, idx) => (
-            <TouchableOpacity
-              key={`${src.url}-${idx}`}
-              onPress={() => Linking.openURL(src.url).catch(() => {})}
-              style={styles.sourceLinkRow}
-            >
-              <AppIcon name="link-outline" size={13} color={nvidiaTheme.colors.info} />
-              <Text style={styles.sourceText} numberOfLines={1}>
-                {src.title || src.url}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </View>
-      )}
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
-    borderRadius: nvidiaTheme.radius.md,
-    padding: nvidiaTheme.spacing.md,
-    marginVertical: 6,
-    borderWidth: 1,
-  },
-  userContainer: {
-    backgroundColor: nvidiaTheme.colors.bgElevated,
-    borderColor: nvidiaTheme.colors.border,
-    alignSelf: 'flex-end',
-    maxWidth: '88%',
-  },
-  assistantContainer: {
-    backgroundColor: nvidiaTheme.colors.bgCard,
-    borderColor: nvidiaTheme.colors.nvidiaGreenBorder,
-    alignSelf: 'flex-start',
-    width: '96%',
-  },
-  headerRow: {
+  row: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    marginVertical: 7,
+    alignItems: 'flex-end',
+  },
+  rowUser: {
+    justifyContent: 'flex-end',
+  },
+  rowAssistant: {
+    justifyContent: 'flex-start',
+  },
+  avatar: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
     alignItems: 'center',
-    marginBottom: 6,
+    justifyContent: 'center',
+    marginRight: 8,
+    marginBottom: 2,
+  },
+  bubbleWrap: {
+    maxWidth: '86%',
+  },
+  bubble: {
+    borderRadius: nvidiaTheme.radius.lg,
+    paddingHorizontal: 14,
+    paddingVertical: 11,
+  },
+  userBubble: {
+    borderTopRightRadius: 6,
+    ...nvidiaTheme.shadow.green,
+  },
+  assistantBubble: {
+    backgroundColor: nvidiaTheme.colors.bgCard,
+    borderWidth: 1,
+    borderColor: nvidiaTheme.colors.borderSoft,
+    borderTopLeftRadius: 6,
+    ...nvidiaTheme.shadow.card,
+  },
+  userText: {
+    color: '#FFFFFF',
+    fontSize: 15,
+    lineHeight: 21,
+  },
+  assistantText: {
+    color: nvidiaTheme.colors.textPrimary,
+    fontSize: 15,
+    lineHeight: 22,
   },
   badgeRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
+    marginBottom: 6,
+  },
+  dot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: nvidiaTheme.colors.nvidiaGreen,
   },
   roleLabel: {
-    fontSize: 11,
+    flex: 1,
+    fontSize: 10.5,
     fontWeight: '700',
-    color: nvidiaTheme.colors.textSecondary,
+    letterSpacing: 0.3,
+    color: nvidiaTheme.colors.nvidiaGreen,
   },
   speakBtn: {
-    padding: 4,
-  },
-  bodyText: {
-    color: nvidiaTheme.colors.textPrimary,
-    fontSize: 15,
-    lineHeight: 22,
+    padding: 2,
   },
   sourcesBox: {
     marginTop: 10,
-    paddingTop: 8,
+    paddingTop: 9,
     borderTopWidth: 1,
-    borderTopColor: nvidiaTheme.colors.border,
-    gap: 4,
+    borderTopColor: nvidiaTheme.colors.borderSoft,
+    gap: 6,
+  },
+  sourcesHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
   },
   sourcesTitle: {
-    color: nvidiaTheme.colors.textSecondary,
-    fontSize: 11,
+    color: nvidiaTheme.colors.success,
+    fontSize: 10.5,
     fontWeight: '700',
-    marginBottom: 2,
+    letterSpacing: 0.3,
   },
   sourceLinkRow: {
     flexDirection: 'row',

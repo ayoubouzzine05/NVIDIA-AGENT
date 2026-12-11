@@ -38,13 +38,21 @@ interface AppContextValue {
   startNewChat: () => void;
 }
 
+// ============================================================================
+// APP CONFIGURATION - pre-configured to work out of the box (no setup needed)
+// ============================================================================
+export const APP_CONFIG: { backendUrl: string; appToken: string } = {
+  backendUrl: 'https://backend-sahbi1.vercel.app',
+  appToken: 'change-me-local-dev-token',
+};
+
 const AppContext = createContext<AppContextValue | undefined>(undefined);
 
 const STORAGE_KEY = '@nvidia_agent_ai_prefs_v1';
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [backendUrl, setBackendUrl] = useState('https://backend-sahbi1.vercel.app');
-  const [appToken, setAppToken] = useState('change-me-local-dev-token');
+  const [backendUrl, setBackendUrl] = useState(APP_CONFIG.backendUrl);
+  const [appToken, setAppToken] = useState(APP_CONFIG.appToken);
   const [language, setLanguage] = useState<LanguageCode>('darija');
   const [autoModelSelection, setAutoModelSelection] = useState(true);
   const [selectedModelId, setSelectedModelId] = useState('meta/llama-3.1-70b-instruct');
@@ -64,28 +72,37 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         const raw = await AsyncStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (parsed.backendUrl) setBackendUrl(parsed.backendUrl);
-          if (parsed.appToken) setAppToken(parsed.appToken);
+          // Backend config is pinned by the build unless the user explicitly
+          // customized it via Settings (parsed.customBackend === true).
+          if (parsed.customBackend) {
+            if (parsed.backendUrl) setBackendUrl(parsed.backendUrl);
+            if (parsed.appToken) setAppToken(parsed.appToken);
+            apiClient.configure(parsed.backendUrl || APP_CONFIG.backendUrl, parsed.appToken || APP_CONFIG.appToken);
+          } else {
+            apiClient.configure(APP_CONFIG.backendUrl, APP_CONFIG.appToken);
+          }
           if (parsed.language) setLanguage(parsed.language);
           if (typeof parsed.autoModelSelection === 'boolean') setAutoModelSelection(parsed.autoModelSelection);
           if (parsed.selectedModelId) setSelectedModelId(parsed.selectedModelId);
           if (typeof parsed.voiceAutoPlay === 'boolean') setVoiceAutoPlay(parsed.voiceAutoPlay);
           if (typeof parsed.memoryEnabled === 'boolean') setMemoryEnabled(parsed.memoryEnabled);
           if (typeof parsed.webSearchEnabled === 'boolean') setWebSearchEnabled(parsed.webSearchEnabled);
-          apiClient.configure(parsed.backendUrl || backendUrl, parsed.appToken || appToken);
         } else {
-          apiClient.configure(backendUrl, appToken);
+          apiClient.configure(APP_CONFIG.backendUrl, APP_CONFIG.appToken);
         }
       } catch {
-        apiClient.configure(backendUrl, appToken);
+        apiClient.configure(APP_CONFIG.backendUrl, APP_CONFIG.appToken);
       }
     })();
   }, []);
 
   useEffect(() => {
+    const customBackend =
+      backendUrl !== APP_CONFIG.backendUrl || appToken !== APP_CONFIG.appToken;
     AsyncStorage.setItem(
       STORAGE_KEY,
       JSON.stringify({
+        customBackend,
         backendUrl,
         appToken,
         language,
