@@ -32,7 +32,15 @@ class Database:
             self.db_path = ":memory:"
             self._conn = sqlite3.connect(":memory:", check_same_thread=False)
         self._conn.row_factory = sqlite3.Row
-        self._init_schema()
+        try:
+            self._init_schema()
+        except sqlite3.OperationalError:
+            # Read-only filesystem at write time (e.g. serverless): restart
+            # with an in-memory database so the API keeps responding.
+            self.db_path = ":memory:"
+            self._conn = sqlite3.connect(":memory:", check_same_thread=False)
+            self._conn.row_factory = sqlite3.Row
+            self._init_schema()
 
     def _init_schema(self) -> None:
         with self._lock:

@@ -24,6 +24,21 @@ def _load_dotenv_if_present() -> None:
 _load_dotenv_if_present()
 
 
+def _default_storage_path(env_key: str, leaf: str) -> str:
+    """Environment default for writable paths.
+
+    Vercel (and similar serverless runtimes) mount the project read-only;
+    only /tmp is writable. Use it automatically so SQLite and uploads work
+    without extra configuration.
+    """
+    explicit = os.getenv(env_key)
+    if explicit:
+        return explicit
+    if os.getenv("VERCEL") or os.getenv("AWS_LAMBDA_FUNCTION_NAME"):
+        return f"/tmp/data/{leaf}"
+    return f"./data/{leaf}"
+
+
 @dataclass
 class Settings:
     nvidia_api_key: str = field(default_factory=lambda: os.getenv("NVIDIA_API_KEY", "").strip())
@@ -59,10 +74,10 @@ class Settings:
     )
 
     database_path: str = field(
-        default_factory=lambda: os.getenv("DATABASE_PATH", "./data/nvidia_agent.db")
+        default_factory=lambda: _default_storage_path("DATABASE_PATH", "nvidia_agent.db")
     )
     upload_dir: str = field(
-        default_factory=lambda: os.getenv("UPLOAD_DIR", "./data/uploads")
+        default_factory=lambda: _default_storage_path("UPLOAD_DIR", "uploads")
     )
     max_upload_size_mb: int = field(
         default_factory=lambda: int(os.getenv("MAX_UPLOAD_SIZE_MB", "10"))
