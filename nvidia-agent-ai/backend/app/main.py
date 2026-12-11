@@ -6,7 +6,7 @@ from typing import Any
 
 from fastapi import Depends, FastAPI, File, HTTPException, UploadFile, status
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import StreamingResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 
 from app.agents.orchestrator import orchestrator
 from app.config import settings
@@ -54,7 +54,18 @@ async def health() -> dict[str, Any]:
 
 @app.post("/api/chat", response_model=ChatResponse, dependencies=[Depends(verify_app_auth)])
 async def chat(req: ChatRequest) -> ChatResponse:
-    return await orchestrator.run(req)
+    try:
+        return await orchestrator.run(req)
+    except Exception as exc:  # expose the real error for debugging serverless
+        import traceback
+
+        return JSONResponse(  # type: ignore[return-value]
+            status_code=500,
+            content={
+                "detail": f"{type(exc).__name__}: {str(exc)[:400]}",
+                "trace": traceback.format_exc()[-1200:],
+            },
+        )
 
 
 @app.post("/api/chat/stream", dependencies=[Depends(verify_app_auth)])
